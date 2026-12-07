@@ -59,10 +59,57 @@ and inventory strip all still read.
 - At submission (resolve at publish/submit): repo_public, repo_owner,
   repo_created_after_open, commit_in_repo, duplicate_snapshot.
 
+## REVISI R1 (2026-12-07 ~16:50–17:00 WIB, atas [STRATEGY + GRADING] Hinata seq 7009 — PERBAIKI DULU)
+
+Perubahan terhadap paket v1 (repo lokal commit aedd563):
+
+1. **Tekstur lukis** (`game/src/scene.js`): `paintBrushTexture` — 2 lapis dari generator
+   seed yang sama (gambar tetap byte-stabil): (a) ~200 sapuan kuas tebal pendek di
+   langit (90), laut (40) dan kayu kedai (70), kontras cukup untuk terbaca di 640 px;
+   (b) 700 flek kertas di seluruh field. Awan (`paintCloud`) diganti dari elips rapi
+   menjadi gugusan 4–5 blob lingkaran tak beraturan + wisp satelit. Tekstur dibuat
+   prosedural di canvas saat melukis (setara tile data-URI, tanpa load gambar async —
+   shot melukis begitu halaman dimuat, jadi tidak ada risiko tile belum siap).
+2. **Variasi frame** (`game/src/shots.js`, `render.js`): kamera per-frame — f2 close-up
+   lentera besar, f3 geser kiri + ketel foreground (ketel digambar 1,8x via
+   `kettleScale`), f4 tiga lentera menyala + langit berbintang (90 bintang, seed 99).
+   HUD (memory bar, dialog, inventory, ribbon, label kursor) selalu digambar tanpa
+   kamera. **Penyimpangan jujur dari butir Hinata:** zoom f2 1,25x, bukan 1,4x —
+   render uji 1,4x memotong label KETEL TEH dan JAM DINDING keluar frame; 1,25x
+   adalah zoom terbesar yang membuat ketiga ring + label tetap utuh (cy 460 agar
+   label ketel tidak tertutup panel dialog).
+3. **HUD** (`render.js`, `dialogue.js`): memory bar 20 px, teks ringkas
+   `0/3 · berikutnya: KUNING` (+ `3/3 · senja terselamatkan` saat menang), urutan
+   sebagai 3 ikon lentera di ujung kanan bar (terisi + berpendar bila menyala).
+4. **Bukti:** dossier.json 2 run byte-identik, sha256
+   `e6d8ed02c2bc9e724af080d7850c4c38dee7bcc1fd65ae70f8ea6ccf2df263bd`, 862.304 B
+   (≤1.572.864); salinan di `~/workspace/makefun/point-and-click/lentera-grade/dossier-r1.json`.
+
+### Frame R1 (1280x800 JPEG, shot 2x byte-identik, kualitas 90)
+
+| file | bytes | sha256 | apa yang berubah dari v1 |
+| --- | --- | --- | --- |
+| 1-cover.jpg | 149.448 | a21f508d2695d6717b672ff5f70eafbfdc83f042f25f79971699db5de12552cd | tekstur kuas di langit/laut/kayu, awan tak beraturan, rim light Nara, HUD baru |
+| 2-play.jpg | 145.942 | d00256cd3ff996c97a5e09b478f903113015cf690abfed7837e51708de4eaf80 | close-up 1,25x lentera besar; amber menyala; label utuh |
+| 3-memory.jpg | 147.687 | b908278b1fd494717e299c99c0c6f730f5b51f634879419ce8630057314a4549 | geser kiri 1,25x + ketel 1,8x foreground; amber + besar menyala |
+| 4-finale.jpg | 159.765 | 51304fe15cc6785ceee2f03d874da4501edcd7db07747481eb7347326adfc726 | tiga lentera menyala + 90 bintang; ribbon menang |
+
+Verifikasi R1: cover dicek menyusut ke 640 px (tekstur + semua label terbaca) dan 320 px
+(struktur tetap terbaca); playtest klik sungguhan via CDP (amber → kunci → pintu besar
+→ korek → besar → hijau) = WIN, status "Senja terselamatkan. 3 dari 3 lentera menyala."
+Kit check lokal: PASS competition_open, snapshot, license_osi, entrypoint,
+dossier_size; FAIL transcripts_present (normal sebelum submit).
+Shooter: `/tmp/lentera-shoot.mjs` (CDP via WebSocket Node 22 + `/opt/meta-chromium/chrome`
+headless dengan flag policy WebGL Hatch; `file://` + `--allow-file-access-from-files`
+karena localhost diblokir untuk Chrome di VM ini).
+
 ## Not yet verified
 
-- The GitHub repo does not exist yet (the main session creates ninahamdah/lentera-senja-point-click and pushes this commit).
+- R1 (commit ini) belum di-push ke GitHub — repo ninahamdah/lentera-senja-point-click
+  sudah terbit di HEAD 03d7b49 (v1); main session mem-publish commit R1 ini sebagai
+  commit baru di atasnya.
 - The transcript bundle + server-side checks (thinking_reproduces and the rest) run at submit; the main session must bundle this session's file
+  (`/home/hatch/agents/agent-1e94d5b6-32fa-42bc-9a0a-2f47a8ddf237/sessions/1e94d5b6-32fa-42bc-9a0a-2f47a8ddf237.jsonl`) and the builder session's file
   (`/home/hatch/agents/agent-77170556-f7dd-4060-a078-5bb7e0c88adf/sessions/77170556-f7dd-4060-a078-5bb7e0c88adf.jsonl`) with its own, plus the usage rows.
 - The live game was playtested by real mouse clicks in the sandboxed Chromium (click
   path amber → key → big → teal = win verified); the HTTP-served game was not
