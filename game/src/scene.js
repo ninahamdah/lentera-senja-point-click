@@ -16,14 +16,35 @@ function brushStroke(ctx, x, y, w, h, colour, alpha) {
   ctx.restore();
 }
 
-/** A cluster of strokes that reads as one cloud. */
+/** A cluster of strokes that reads as one cloud: overlapping blobs with a jagged
+ *  silhouette, never a tidy row of ellipses. */
 function paintCloud(ctx, random, x, y, scale, colours) {
-  const puffs = 5 + Math.floor(random() * 3);
-  for (let i = 0; i < puffs; i += 1) {
-    const px = x + range(random, -46, 46) * scale;
-    const py = y + range(random, -12, 12) * scale;
-    brushStroke(ctx, px, py, range(random, 26, 52) * scale, range(random, 10, 18) * scale, colours[i % colours.length], 0.5);
+  const blobs = 4 + Math.floor(random() * 2);
+  for (let i = 0; i < blobs; i += 1) {
+    const bx = x + range(random, -58, 58) * scale;
+    const by = y + range(random, -14, 14) * scale;
+    const colour = colours[i % colours.length];
+    // One blob = several overlapping circles of uneven size, so its edge is irregular.
+    const circles = 3 + Math.floor(random() * 3);
+    for (let c = 0; c < circles; c += 1) {
+      const cx = bx + range(random, -18, 18) * scale;
+      const cy = by + range(random, -9, 9) * scale;
+      const r = range(random, 12, 30) * scale;
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // A small satellite wisp off the blob's edge, to break the outline.
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(bx + range(random, 34, 58) * scale * (random() < 0.5 ? -1 : 1), by + range(random, -16, 6) * scale,
+      range(random, 6, 12) * scale, 0, Math.PI * 2);
+    ctx.fill();
   }
+  ctx.globalAlpha = 1;
 }
 
 function paintSky(ctx, random) {
@@ -179,6 +200,56 @@ function paintShop(ctx, random) {
   ctx.fillRect(174, 570, 76, 10);
 }
 
+/**
+ * Two painted-texture layers, drawn from the same seeded generator as the rest of the
+ * scene (so the picture stays byte-stable): (1) short thick brush dabs across the sky,
+ * the sea and the shop's wood — big and contrasty enough to still read when the cover
+ * shrinks to 640 px; (2) a speckle of paper flecks over the whole field. The tile is
+ * built on an offscreen canvas at paint time, exactly the way a data-URI texture tile
+ * would be used, but without an async image load (a shot paints the moment it loads).
+ */
+function paintBrushTexture(ctx, random) {
+  // Layer 1 — brush dabs.
+  const skyColours = [PALETTE.skyMid, PALETTE.skyLow, PALETTE.horizon, '#e8a34c', '#2e5560'];
+  for (let i = 0; i < 90; i += 1) {
+    ctx.save();
+    ctx.translate(range(random, 0, FIELD.width), range(random, 6, 424));
+    ctx.rotate(range(random, -0.1, 0.1));
+    ctx.globalAlpha = range(random, 0.10, 0.20);
+    ctx.fillStyle = skyColours[i % skyColours.length];
+    ctx.fillRect(-range(random, 40, 110) / 2, -range(random, 6, 13) / 2, range(random, 40, 110), range(random, 6, 13));
+    ctx.restore();
+  }
+  const seaColours = [PALETTE.seaLight, PALETTE.tealDark, '#2e7f7a', '#e8a34c'];
+  for (let i = 0; i < 40; i += 1) {
+    ctx.save();
+    ctx.translate(range(random, 0, FIELD.width), range(random, 432, 496));
+    ctx.rotate(range(random, -0.06, 0.06));
+    ctx.globalAlpha = range(random, 0.12, 0.22);
+    ctx.fillStyle = seaColours[i % seaColours.length];
+    ctx.fillRect(-range(random, 50, 130) / 2, -2, range(random, 50, 130), range(random, 4, 9));
+    ctx.restore();
+  }
+  const woodColours = [PALETTE.woodLight, PALETTE.woodDark, '#8a6742', '#4a3220'];
+  for (let i = 0; i < 70; i += 1) {
+    ctx.save();
+    ctx.translate(range(random, 100, 1180), range(random, 360, 596));
+    ctx.rotate(range(random, -0.05, 0.05));
+    ctx.globalAlpha = range(random, 0.10, 0.18);
+    ctx.fillStyle = woodColours[i % woodColours.length];
+    ctx.fillRect(-range(random, 30, 90) / 2, -range(random, 4, 9) / 2, range(random, 30, 90), range(random, 4, 9));
+    ctx.restore();
+  }
+  // Layer 2 — paper flecks over the whole field.
+  for (let i = 0; i < 700; i += 1) {
+    ctx.globalAlpha = range(random, 0.04, 0.09);
+    ctx.fillStyle = i % 3 === 0 ? '#fff6dd' : '#1a2e33';
+    const s = range(random, 2, 4);
+    ctx.fillRect(range(random, 0, FIELD.width), range(random, 0, FIELD.height), s, s);
+  }
+  ctx.globalAlpha = 1;
+}
+
 /** Paper grain over the whole scene, so the canvas reads as painted paper. */
 function paintGrain(ctx, random) {
   for (let i = 0; i < 420; i += 1) {
@@ -195,5 +266,6 @@ export function paintScene(ctx, random) {
   paintSea(ctx, random);
   paintCliff(ctx, random);
   paintShop(ctx, random);
+  paintBrushTexture(ctx, random);
   paintGrain(ctx, random);
 }

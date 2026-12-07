@@ -86,5 +86,29 @@ export function drawNara(ctx, lean, time) {
   ctx.quadraticCurveTo(58, -height + 150, 34, -height + 78 + bob);
   ctx.closePath();
   ctx.stroke();
+  // Warm rim light on the sun side (the sun sits up-right of her): a glowing edge
+  // along the right of the cloak, the hat brim and the scarf, so she reads as painted
+  // instead of flat vector.
+  ctx.strokeStyle = '#f6c453';
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(34, -height + 80 + bob);
+  ctx.quadraticCurveTo(56, -height + 150, 50, -6);
+  ctx.stroke();
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(20, -height + 32 + bob);
+  ctx.quadraticCurveTo(40, -height + 30 + bob, 46, -height + 36 + bob);
+  ctx.stroke();
+  ctx.strokeStyle = '#ffe9a8';
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(30, -height + 78 + bob);
+  ctx.quadraticCurveTo(0, -height + 62 + bob, -28, -height + 74 + bob);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
   ctx.restore();
 }

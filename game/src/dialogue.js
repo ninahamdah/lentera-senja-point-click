@@ -33,13 +33,13 @@ export function lineFor(event, ctx = {}) {
   return entry ?? LINES.quest;
 }
 
-/** The memory bar's text: what Nara remembers right now (short names, so it fits the bar). */
+/** The memory bar's text: short, so it stays readable shrunk — the count, the next
+ *  lantern, and nothing else (the order itself is the three icons at the bar's end). */
 export function memoryText(puzzle) {
-  const lit = [...puzzle.lit].map((id) => LANTERNS.find((l) => l.id === id).short);
-  const remembered = lit.length === 0 ? 'belum ada yang menyala' : lit.join(' → ');
+  if (puzzle.won) return '3/3 · senja terselamatkan';
   const next = nextLantern(puzzle);
-  const nextPart = puzzle.won ? 'senja terselamatkan' : `berikutnya: ${lanternName(next)}`;
-  return `Ingatan Nara — Lentera menyala: ${puzzle.lit.size}/3 · ${remembered} · ${nextPart} · urutan: ${ORDER_WORDS}`;
+  const short = LANTERNS.find((l) => l.id === next).short;
+  return `${puzzle.lit.size}/3 · berikutnya: ${short}`;
 }
 
 /** The quest line, shown on the cover before anything is lit. */

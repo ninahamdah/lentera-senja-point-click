@@ -4,13 +4,14 @@
 
 import { HOTSPOTS, CLOCK_STOPPED, PALETTE } from './config.js';
 
-/** Draw the tea kettle: brass body, spout, handle, lid, and rising steam. */
-export function drawKettle(ctx, steam, time) {
+/** Draw the tea kettle: brass body, spout, handle, lid, and rising steam. `scale`
+ *  draws it bigger (a shot's foreground kettle) without moving its hotspot. */
+export function drawKettle(ctx, steam, time, scale = 1.3) {
   const x = 210;
   const y = 578;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(1.3, 1.3);
+  ctx.scale(scale, scale);
   ctx.translate(-x, -y);
   // Steam curls, stronger right after the player pours.
   for (let i = 0; i < 3; i += 1) {

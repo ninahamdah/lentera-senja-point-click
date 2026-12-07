@@ -23,6 +23,11 @@ export function stageShot(name) {
       hover: 'kettle',
       hoverLabel: 'Tuangkan teh',
       mouse: { x: 210, y: 578 },
+      // Close-up on the big lantern: 1.25x is the largest zoom that still keeps all
+      // three hotspot rings and their label chips whole in frame (1.4x crops the
+      // kettle's and the clock's labels off the edges — verified in the test render).
+      // cy 460 (not 440) keeps the kettle's label chip clear of the dialogue panel.
+      camera: { cx: 640, cy: 460, zoom: 1.25 },
     };
   }
   if (name === 'memory') {
@@ -37,6 +42,10 @@ export function stageShot(name) {
       hover: 'clock',
       hoverLabel: 'Lihat jam',
       mouse: { x: 1052, y: 430 },
+      // Panned left at 1.25x with the kettle drawn bigger in the foreground; the view
+      // window (1024x640) stays inside the field, so the clock's ring and label stay whole.
+      camera: { cx: 628, cy: 480, zoom: 1.25 },
+      kettleScale: 1.8,
     };
   }
   if (name === 'finale') {
@@ -50,6 +59,8 @@ export function stageShot(name) {
       hover: null,
       hoverLabel: null,
       mouse: null,
+      // All three lanterns lit under a starry sky.
+      stars: true,
     };
   }
   return {
